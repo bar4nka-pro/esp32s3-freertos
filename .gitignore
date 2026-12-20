@@ -4,4 +4,6 @@ sdkconfig.old
 managed_components/
 .DS_Store
 .cache/
-
+.idea/
+compile_commands.json
+.vscode/
