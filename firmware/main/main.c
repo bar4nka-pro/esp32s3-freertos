@@ -1,12 +1,14 @@
 #include <inttypes.h>
-#include "esp_chip_info.h"
-#include "esp_flash.h"
-#include "esp_log.h"
-#include "esp_err.h"
-#include "sdkconfig.h"
-#include "esp_heap_caps.h"
+#include <esp_chip_info.h>
+#include <esp_flash.h>
+#include <esp_log.h>
+#include <esp_err.h>
+#include <sdkconfig.h>
+#include <esp_heap_caps.h>
+#include "buttons.h"
 
-static const char *TAG = "CHIP_INFO"; 
+
+static const char *TAG = "MAIN"; 
 
 static void print_chip_info(void)
 {
@@ -45,9 +47,14 @@ static void print_heap_info(void)
 
 void app_main(void)
 {
+    // startup logging
     ESP_LOGI(TAG, "Hello world!");
-
     print_chip_info();
     print_flash_info();
     print_heap_info();
+    
+    esp_err_t err = buttons_start();
+    if (err != ESP_OK){
+        ESP_LOGE(TAG, "Button start failed: %s", err);
+    }
 }
