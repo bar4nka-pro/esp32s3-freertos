@@ -55,6 +55,6 @@ void app_main(void)
     
     esp_err_t err = buttons_start();
     if (err != ESP_OK){
-        ESP_LOGE(TAG, "Button start failed: %s", err);
+        ESP_LOGE(TAG, "Button start failed: %s", esp_err_to_name(err));
     }
 }

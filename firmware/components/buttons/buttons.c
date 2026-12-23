@@ -5,6 +5,15 @@
 #include <driver/gpio.h>
 #include <stdint.h>
 #include "buttons.h"
+#include "button_fsm.h"
+#include "esp_log_level.h"
+#include "freertos/idf_additions.h"
+#include "portmacro.h"
+
+// time constants in ms
+static const uint8_t debounce_time = 50;
+static const uint16_t long_press_time = 1000;
+static const uint8_t polling_rate = 10;
 
 // button pin
 static const gpio_num_t BUTTON_PIN = GPIO_NUM_0;
@@ -15,16 +24,37 @@ static const BaseType_t BUTTON_TASK_CORE = 1;
 
 static const char *TAG = "BUTTONS";
 
-static void button_task(void *param)
+static void button_task(void *arg) // button level / state / debounce task
 {
+    button_fsm_t fsm;
+    button_fsm_init(&fsm, debounce_time, long_press_time);
     for (;;) {
-        int button_state = gpio_get_level(BUTTON_PIN);
-        ESP_LOGI(TAG, "Button level (0/1): %d", button_state);
-        vTaskDelay(pdMS_TO_TICKS(100));
+        int level = gpio_get_level(BUTTON_PIN);
+        bool pressed = (level == 0);
+        uint32_t now_ms = xTaskGetTickCount() * portTICK_PERIOD_MS;
+
+        // event handler
+        button_event_t event = button_fsm_update(&fsm, pressed, now_ms);
+        switch (event) 
+        {
+            case BUTTON_EVT_NONE:
+                break;
+
+            case BUTTON_EVT_CLICKED:
+                
+                ESP_LOGI(TAG, "Button clicked!");
+                break;
+
+            case BUTTON_EVT_LONG_PRESSED:
+                
+                ESP_LOGI(TAG, "Button long pressed!");
+                break;
+        }
+        vTaskDelay(pdMS_TO_TICKS(polling_rate));
     }
 }
 
-esp_err_t buttons_start()
+esp_err_t buttons_start() // button init
 {
     // BUTTON CONFIGURATIO / START
     gpio_config_t cfg = {
