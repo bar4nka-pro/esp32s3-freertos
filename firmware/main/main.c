@@ -5,7 +5,11 @@
 #include <esp_err.h>
 #include <sdkconfig.h>
 #include <esp_heap_caps.h>
+#include <freertos/idf_additions.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/queue.h>
 #include "buttons.h"
+#include "app_task.h"
 
 
 static const char *TAG = "MAIN"; 
@@ -52,9 +56,23 @@ void app_main(void)
     print_chip_info();
     print_flash_info();
     print_heap_info();
-    
-    esp_err_t err = buttons_start();
-    if (err != ESP_OK){
-        ESP_LOGE(TAG, "Button start failed: %s", esp_err_to_name(err));
+
+    // main queue task start
+    QueueHandle_t app_queue = xQueueCreate(8, sizeof(struct event)); // main app queue
+    if (app_queue == NULL){
+        ESP_LOGE(TAG, "Queue creation failed");
+        return;
+    } else {ESP_LOGI(TAG, "Queue created");}
+
+    esp_err_t main_err = app_task_start(app_queue);
+    if (main_err != ESP_OK){
+        ESP_LOGE(TAG, "Main task start failed: %s", esp_err_to_name(main_err));
+        return;
+    }
+
+    // button task start
+    esp_err_t button_err = buttons_start(app_queue);
+    if (button_err != ESP_OK){
+        ESP_LOGE(TAG, "Button start failed: %s", esp_err_to_name(button_err));
     }
 }

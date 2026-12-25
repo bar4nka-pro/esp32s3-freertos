@@ -6,9 +6,9 @@
 #include <stdint.h>
 #include "buttons.h"
 #include "button_fsm.h"
-#include "esp_log_level.h"
 #include "freertos/idf_additions.h"
 #include "portmacro.h"
+#include "app_events.h"
 
 // time constants in ms
 static const uint8_t debounce_time = 50;
@@ -26,6 +26,7 @@ static const char *TAG = "BUTTONS";
 
 static void button_task(void *arg) // button level / state / debounce task
 {
+    QueueHandle_t queue = (QueueHandle_t)arg;
     button_fsm_t fsm;
     button_fsm_init(&fsm, debounce_time, long_press_time);
     for (;;) {
@@ -40,23 +41,37 @@ static void button_task(void *arg) // button level / state / debounce task
             case BUTTON_EVT_NONE:
                 break;
 
-            case BUTTON_EVT_CLICKED:
-                
-                ESP_LOGI(TAG, "Button clicked!");
+            case BUTTON_EVT_CLICKED: {
+                struct event ev = {
+                    .type = EV_BUTTON_CLICK};
+                if (xQueueSend(queue, &ev, 0) != pdTRUE)
+                {
+                    ESP_LOGW(TAG, "Event drop: Button clicked!");
+                }
                 break;
+                }
 
-            case BUTTON_EVT_LONG_PRESSED:
-                
-                ESP_LOGI(TAG, "Button long pressed!");
+            case BUTTON_EVT_LONG_PRESSED: {
+                struct event ev = {
+                    .type = EV_BUTTON_LONGPRESS};
+                if (xQueueSend(queue, &ev, 0) != pdTRUE)
+                {
+                    ESP_LOGW(TAG, "Event drop: Long button clicked!");
+                }
                 break;
+            }
         }
         vTaskDelay(pdMS_TO_TICKS(polling_rate));
     }
 }
 
-esp_err_t buttons_start() // button init
+esp_err_t buttons_start(QueueHandle_t queue) // button init
 {
     // BUTTON CONFIGURATIO / START
+    if (queue == NULL){
+        return ESP_ERR_INVALID_ARG;
+    }
+
     gpio_config_t cfg = {
         .pin_bit_mask = 1ULL << BUTTON_PIN,
         .mode         = GPIO_MODE_INPUT,
@@ -77,7 +92,7 @@ esp_err_t buttons_start() // button init
         button_task,      // what to run
         "ButtonTask",         // name for debugging, up to 16 chars
         BUTTON_TASK_STACK,                 // in BYTES on ESP-IDF
-        NULL,                 // passed as void *arg
+        queue,                 // passed as void *arg
         BUTTON_TASK_PRIO,                   // higher number = more important
         NULL,                 // NULL if we never need to touch the task later
         BUTTON_TASK_CORE                     // CORE 0 or 1

@@ -30,8 +30,8 @@ button_event_t button_fsm_update(button_fsm_t *fsm, bool button_pressed, uint32_
                 }
             }
     }
-    if (fsm->stable_pressed && !fsm->long_sent 
-        && (current_time - fsm->pressed_at_ms) >= fsm->long_press_ms
+    if (fsm->stable_pressed && !fsm->long_sent && 
+        (current_time - fsm->pressed_at_ms) >= fsm->long_press_ms
         && button_pressed) {
             fsm->long_sent = true;
             return BUTTON_EVT_LONG_PRESSED;
