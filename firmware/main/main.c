@@ -14,6 +14,7 @@
 
 static const char *TAG = "MAIN"; 
 
+
 static void print_chip_info(void)
 {
     esp_chip_info_t chip_info;
@@ -26,6 +27,7 @@ static void print_chip_info(void)
     ESP_LOGI(TAG, "silicon revision v%u.%u", major_rev, minor_rev);
 
 }
+
 
 static void print_flash_info(void)
 {
@@ -40,6 +42,7 @@ static void print_flash_info(void)
     }
 }
 
+
 static void print_heap_info(void)
 {
     size_t internal_heap = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
@@ -48,6 +51,7 @@ static void print_heap_info(void)
     ESP_LOGI(TAG, "internal RAM free: %zu bytes", internal_heap);
     ESP_LOGI(TAG, "PSRAM free: %zu bytes", external_heap);
 }
+
 
 void app_main(void)
 {

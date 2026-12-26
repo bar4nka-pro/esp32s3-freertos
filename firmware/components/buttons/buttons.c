@@ -24,6 +24,7 @@ static const BaseType_t BUTTON_TASK_CORE = 1;
 
 static const char *TAG = "BUTTONS";
 
+
 static void button_task(void *arg) // button level / state / debounce task
 {
     QueueHandle_t queue = (QueueHandle_t)arg;
@@ -64,6 +65,7 @@ static void button_task(void *arg) // button level / state / debounce task
         vTaskDelay(pdMS_TO_TICKS(polling_rate));
     }
 }
+
 
 esp_err_t buttons_start(QueueHandle_t queue) // button init
 {

@@ -4,7 +4,8 @@
 #include <stdint.h>
 
 enum event_type {
-	EV_TOO_SHORT,
+    EV_TICK,            // system tick event
+	EV_TOO_SHORT,       // button events
 	EV_TOO_LONG,
 	EV_BUTTON_CLICK,
     EV_BUTTON_LONGPRESS
